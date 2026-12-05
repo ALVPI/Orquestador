@@ -1,6 +1,6 @@
 # Orquestación multi-agente para OpenCode
 
-Paquete reutilizable con un agente orquestador + 7 subagentes especializados,
+Paquete reutilizable con un agente orquestador + 8 subagentes especializados,
 basado en la configuración global (V2) de OpenCode.
 
 ## Contenido
@@ -12,7 +12,7 @@ basado en la configuración global (V2) de OpenCode.
 ├── opencode-global.example.json      ← plantilla de opencode.json (referencia / instalación limpia)
 ├── plugin/                           ← plugin de auto-actualización (solo instalación global)
 │   └── index.ts                      ← hace git pull del repo y recarga los agentes al abrir OpenCode
-├── agents/                           ← orquestador + 7 subagentes compartidos por ambos usos
+├── agents/                           ← orquestador + 8 subagentes compartidos por ambos usos
 ├── AGENTS.md                         ← guía de trabajo para las sesiones de OpenCode en este repo
 ├── LICENSE
 └── proyecto/
@@ -31,9 +31,10 @@ basado en la configuración global (V2) de OpenCode.
 | `architect` | Diseño y planificación |
 | `latex` | Documentación: redacta y edita informes en LaTeX (.tex) |
 | `teacher` | Enseñanza: explica conceptos de forma didáctica a partir de un fichero de referencia, recurriendo a fuentes oficiales (Google Scholar, etc.) si falta información |
+| `pdf2md` | Conversión: pasa un PDF a Markdown para que el resto de agentes lo interprete |
 
-Los 7 subagentes llevan `steps` en el frontmatter (60 para `code`, `debug`
-y `latex`, 30 para `research`, `review`, `architect` y `teacher`) para acotar su
+Los 8 subagentes llevan `steps` en el frontmatter (60 para `code`, `debug`
+y `latex`, 30 para `research`, `review`, `architect`, `teacher` y `pdf2md`) para acotar su
 esfuerzo, y todos incluyen las secciones de **directorio de trabajo** (ámbito
 de lecturas, búsquedas y cambios) y de **ahorro de tokens (RTK)**. El
 orquestador añade además sus secciones de contexto de directorio activo y de

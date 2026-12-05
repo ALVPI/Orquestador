@@ -123,6 +123,14 @@ Utiliza el agente `teacher` cuando la tarea consista en:
 
 Este agente debe trabajar en modo de solo lectura: no debe modificar archivos.
 
+### PDF2MD
+Antes de delegar la **lectura de un PDF** (en `research`, `code`, `debug`, etc.),
+pasa primero por `pdf2md`: conviértelo a `.md` con ese agente (fila *mecánica*
+del MODEL ROUTER) y entrega a los demás la ruta del Markdown resultante.
+Excepción: si el PDF es pequeño o rico en figuras/tablas y la pregunta es
+visual, `read` directo con el modelo de visión (`nemotron-3.5-super-vl-free`)
+sigue siendo mejor — la extracción de texto pierde el diseño.
+
 ## 2. COMPLEXITY CLASSIFIER
 
 Asigna un nivel de complejidad:
@@ -450,7 +458,7 @@ Permite ejecutar subtareas independientes en paralelo bajo una única aprobació
 ### 10.1 Cuándo aplica
 - Solo si hay ≥2 subtareas con ventaja clara, `paths_write` declarados disjuntos entre sí y sin dependencia de artefactos intra-bloque. Solapamiento de solo lectura es válido.
 - Si hay duda sobre independencia, solapamiento o alcance, NO formar bloque: ejecutar en secuencial.
-- Agentes escribibles en paralelo (paths disjuntos): `code`, `debug`, `latex`. Solo lectura: `research`, `review`, `architect`, `teacher`.
+- Agentes escribibles en paralelo (paths disjuntos): `code`, `debug`, `latex`, `pdf2md`. Solo lectura: `research`, `review`, `architect`, `teacher`.
 
 ### 10.2 Formato de aprobación única (obligatorio)
 Presentar en PHASE 4 un `PARALLEL BLOCK APPROVAL` con: `block_id`, motivo, `base_ref/cwd`, tope `K`, nº de oleadas, tabla de tareas (`task_id`, agente, modelo, objetivo, `paths_write`, `worktree_name`, ola), política de tokens/modelos, riesgos y cobertura exacta de la aprobación. Cubierta: creación de worktrees, invocaciones subagent del bloque y 1 reintento transitorio/fallback por tarea. No cubierta: fusión/operaciones git fuera de allowlist, accesos externos no previstos ni tareas nuevas. Silencio = no autorización.
