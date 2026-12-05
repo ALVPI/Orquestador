@@ -10,6 +10,8 @@ basado en la configuración global (V2) de OpenCode.
 ├── install.sh                        ← instalación en tu config global (~/.config/opencode/) (Linux/macOS)
 ├── install.ps1                       ← instalación en tu config global (Windows)
 ├── opencode-global.example.json      ← plantilla de opencode.json (referencia / instalación limpia)
+├── plugin/                           ← plugin de auto-actualización (solo instalación global)
+│   └── index.ts                      ← hace git pull del repo y recarga los agentes al abrir OpenCode
 ├── agents/                           ← orquestador + 7 subagentes compartidos por ambos usos
 ├── AGENTS.md                         ← guía de trabajo para las sesiones de OpenCode en este repo
 ├── LICENSE
@@ -79,6 +81,31 @@ El instalador:
    las que falten (deduplicadas): OpenCode aplica la última regla que
    coincide, así que las tuyas siguen ganando y el paquete no pierde su
    postura `ask`. Nunca borra ni debilita nada de lo que ya tengas.
+4. Instala el **plugin de auto-actualización** en
+   `~/.config/opencode/plugins/orquestador-sync/` con un `options.json` que
+   apunta al remoto real de tu clon y a tu carpeta de agentes.
+
+### Auto-actualización al abrir OpenCode
+
+El plugin `orquestador-sync` se ejecuta cada vez que arranca OpenCode:
+
+1. Hace `git fetch` + `git reset --hard` del repo en un clon dedicado
+   (`~/.local/share/opencode/orquestador-repo`).
+2. Copia a tu carpeta de agentes solo los `.md` cuyo contenido haya cambiado
+   y llama a `ctx.agent.reload()`: los agentes nuevos se aplican sin
+   reiniciar.
+
+Notas:
+
+- Si el `git pull` falla (sin red, repo privado sin auth), el plugin avisa en
+  el log y **mantiene los agentes ya instalados**: nunca bloquea el arranque.
+- El remoto por defecto es `https://github.com/ALVPI/Orquestador.git`; puedes
+  sobrescribirlo editando `options.json` (`repository`, `branch`, `cloneDir`,
+  `agentsDir`).
+- Los cambios en los agentes del repo llegan así automáticamente. Los cambios
+  en `install.sh`/`install.ps1` o en la plantilla de config sí requieren
+  volver a ejecutar el instalador.
+- Para desactivarlo: borra `~/.config/opencode/plugins/orquestador-sync/`.
 
 ### Windows
 

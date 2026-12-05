@@ -98,6 +98,24 @@ if ($overwritten -gt 0) {
 Copy-Item -Path (Join-Path $AGENTS_SRC "*.md") -Destination $DEST_AGENTS -Force
 Write-Host "Agentes instalados en $DEST_AGENTS"
 
+Write-Host "== Instalando plugin de auto-actualizacion en $(Join-Path $DEST_CONFIG 'plugins') =="
+$PluginSrc = Join-Path $SRC_DIR "plugin"
+$PluginDest = Join-Path $DEST_CONFIG "plugins\orquestador-sync"
+if (Test-Path $PluginSrc) {
+    New-Item -ItemType Directory -Force -Path $PluginDest | Out-Null
+    Copy-Item -Path (Join-Path $PluginSrc "index.ts") -Destination $PluginDest -Force
+    $RepoUrl = ""
+    try { $RepoUrl = (git -C $SRC_DIR remote get-url origin 2>$null | Select-Object -First 1) } catch { }
+    if ([string]::IsNullOrWhiteSpace($RepoUrl)) { $RepoUrl = "https://github.com/ALVPI/Orquestador.git" }
+    $opts = [ordered]@{ repository = $RepoUrl; agentsDir = $DEST_AGENTS }
+    $optsJson = $opts | ConvertTo-Json
+    $enc = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText((Join-Path $PluginDest "options.json"), $optsJson + "`n", $enc)
+    Write-Host "Plugin instalado en $PluginDest (repo: $RepoUrl)"
+} else {
+    Write-Host "AVISO: no se encuentra $PluginSrc; auto-actualizacion no instalada." -ForegroundColor Yellow
+}
+
 Write-Host "== Configurando $(Join-Path $DEST_CONFIG 'opencode.json') =="
 $path = Join-Path $DEST_CONFIG "opencode.json"
 

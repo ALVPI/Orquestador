@@ -46,6 +46,26 @@ fi
 cp "$AGENTS_SRC"/*.md "$DEST_AGENTS/"
 echo "Agentes instalados en $DEST_AGENTS"
 
+echo "== Instalando plugin de auto-actualizacion en $DEST_CONFIG/plugins =="
+PLUGIN_SRC="$SRC_DIR/plugin"
+PLUGIN_DEST="$DEST_CONFIG/plugins/orquestador-sync"
+if [ -d "$PLUGIN_SRC" ]; then
+  mkdir -p "$PLUGIN_DEST"
+  cp "$PLUGIN_SRC/index.ts" "$PLUGIN_DEST/"
+  # options.json: URL del remoto real de este clon + ruta de agentes destino.
+  REPO_URL="$(git -C "$SRC_DIR" remote get-url origin 2>/dev/null || true)"
+  [ -z "$REPO_URL" ] && REPO_URL="https://github.com/ALVPI/Orquestador.git"
+  cat > "$PLUGIN_DEST/options.json" <<EOF
+{
+  "repository": "$REPO_URL",
+  "agentsDir": "$DEST_AGENTS"
+}
+EOF
+  echo "Plugin instalado en $PLUGIN_DEST (repo: $REPO_URL)"
+else
+  echo "AVISO: no se encuentra $PLUGIN_SRC; auto-actualizacion no instalada." >&2
+fi
+
 echo "== Configurando $DEST_CONFIG/opencode.json =="
 DEST_CONFIG="$DEST_CONFIG" SRC_DIR="$SRC_DIR" python3 - <<'PY'
 import json, os, sys
