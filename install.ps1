@@ -129,7 +129,7 @@ $rules = @(
     [ordered]@{ action = "shell"; resource = "ls *"; effect = "allow" },
     [ordered]@{ action = "external_directory"; resource = "*"; effect = "ask" },
     [ordered]@{ action = "webfetch"; resource = "*"; effect = "ask" },
-    [ordered]@{ action = "subagent"; resource = "*"; effect = "ask" }
+    [ordered]@{ action = "subagent"; resource = "*"; effect = "allow" }
 )
 
 $pkgSet = [System.Collections.Generic.HashSet[string]]::new()

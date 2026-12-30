@@ -150,7 +150,8 @@ if (-not (Test-Path "$config\opencode.json")) {
 - Autenticar su propia cuenta de OpenCode una vez, para que el proveedor
   `opencode` (modelos de tier gratuito; el agente orquestador los enruta
   dinámicamente por tarea, ve MODEL ROUTER en `agents/orchestrator.md`,
-  con fallback a `beam-free` si la cuota gratuita se agota) esté disponible.
+  con fallback a `iceman-free` —y `big-pickle` si esa cuota también se
+  agota— si el tier gratuito falla) esté disponible.
   El paquete **no incluye credenciales** y no debe incluirlas nunca.
 
 ## Seguridad
@@ -161,7 +162,8 @@ if (-not (Test-Path "$config\opencode.json")) {
   ni secretos. Reglas del paquete: `edit` en `allow` (operando sobre el cwd
   del proyecto invocado); `shell` en `ask`, con excepciones de solo lectura
   (`git status`, `git diff`, `git log`, `git branch`, `ls`) para no
-  entorpecer el flujo; `subagent`, `webfetch` y `external_directory` en
+  entorpecer el flujo; `subagent` en `allow` (delegación automática, solo se
+  anuncia agente y modelo); `webfetch` y `external_directory` en
   `ask`. Ese bloque va **delante** de tus reglas propias: como OpenCode aplica
   la última regla que coincide, una regla tuya más concreta (`git push *` en
   `deny`, `edit` en `ask`…) sigue aplicándose y no se toca. El paquete **no**

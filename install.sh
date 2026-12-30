@@ -7,7 +7,8 @@
 # - Si existe, COLOCA el bloque de reglas del paquete ANTES de las tuyas y
 #   añade las que falten (deduplicadas). OpenCode aplica la última regla que
 #   coincide, así que tus reglas siguen prevaleciendo y, además, el paquete
-#   siempre aporta su postura `ask` (si solo añadiera las acciones que te
+#   siempre aporta su postura por defecto (`ask` en shell, webfetch y
+#   external_directory; `allow` en subagent) (si solo añadiera las acciones que te
 #   faltaran, una regla tuya de esa acción dejaría `shell` o `subagent` en
 #   `allow` por la política base de OpenCode). Nunca borra ni debilita una
 #   regla tuya; respeta tu modelo por defecto y tu default_agent.
@@ -84,7 +85,7 @@ rules = [
     {"action": "shell", "resource": "ls *", "effect": "allow"},
     {"action": "external_directory", "resource": "*", "effect": "ask"},
     {"action": "webfetch", "resource": "*", "effect": "ask"},
-    {"action": "subagent", "resource": "*", "effect": "ask"},
+    {"action": "subagent", "resource": "*", "effect": "allow"},
 ]
 
 def dump(cfg):
@@ -122,10 +123,10 @@ else:
     # OpenCode resuelve con la ÚLTIMA regla que coincide, así que las reglas
     # del usuario (que van detrás) siguen ganando: no se borra ni se debilita
     # nada de lo suyo. Y como el bloque del paquete entra completo, su
-    # postura `ask` (shell, subagent, webfetch, external_directory) no se
-    # pierde aunque el usuario ya tenga reglas de esa acción: añadir solo las
-    # acciones ausentes dejaba `shell`/`subagent` en `allow` por la política
-    # base de OpenCode (fail-open).
+    # postura por defecto (shell, webfetch y external_directory en `ask`;
+    # subagent en `allow`) no se pierde aunque el usuario ya tenga reglas de esa
+    # acción: añadir solo las acciones ausentes dejaba `shell`/`subagent` en
+    # `allow` por la política base de OpenCode (fail-open).
     canon = lambda r: json.dumps(r, sort_keys=True, ensure_ascii=False)
     pkg_keys = {canon(r) for r in rules}
     before = {canon(r) for r in existing if isinstance(r, dict)}

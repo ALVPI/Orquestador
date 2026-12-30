@@ -4,6 +4,9 @@
 # macOS
 .DS_Store
 
+# Obsidian (vault local / ajustes de workspace; sincroniza por Obsidian Sync, no por git)
+.obsidian/
+
 # Pruebas locales (p. ej. _test-subagente-*.txt)
 _test-*
 
